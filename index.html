@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FBF6EE">
+<title>Bible Verses Jar</title>
+<meta name="description" content="Open the jar, pick how you're feeling today, and draw a Bible verse.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FBF6EE;
+    --bg-deep: #F3E9D8;
+    --ink: #2C241E;
+    --muted: #6E6053;
+    --gold: #C89B3C;
+    --cue: #F8D548;
+    --cue-ink: #2B2105;
+    --card-shadow: 0 18px 44px rgba(58, 40, 20, 0.14), 0 2px 6px rgba(58, 40, 20, 0.06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: radial-gradient(circle at 50% 0%, #FFFDF9 0%, var(--bg) 55%, var(--bg-deep) 100%);
+    color: var(--ink);
+    font-family: "Mulish", -apple-system, BlinkMacSystemFont, sans-serif;
+    touch-action: manipulation;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: env(safe-area-inset-top, 14px) 16px env(safe-area-inset-bottom, 24px);
+    overflow-x: hidden;
+  }
+
+  /* Instagram in-app browser escape */
+  #ig-bar {
+    display: none;
+    width: 100%;
+    max-width: 440px;
+    background: #2C241E;
+    color: #FFF9F0;
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  #ig-bar.show { display: flex; }
+  #ig-bar a {
+    background: var(--cue);
+    color: var(--cue-ink);
+    text-decoration: none;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 430px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-top: 8px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  h1 {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 32px;
+    line-height: 1.12;
+    font-weight: 600;
+    margin: 0 0 6px;
+    color: var(--ink);
+  }
+  .sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin: 0 0 14px;
+    line-height: 1.45;
+  }
+
+  /* Jar Stage */
+  .jar-stage {
+    position: relative;
+    width: 230px;
+    height: 248px;
+    margin: 2px auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .jar-svg {
+    width: 220px;
+    height: 240px;
+    overflow: visible;
+    filter: drop-shadow(0 16px 24px rgba(72, 48, 22, 0.16));
+    transition: transform 0.25s ease;
+  }
+  .jar-stage.shaking .jar-svg {
+    animation: jarShake 0.48s cubic-bezier(.36,.07,.19,.97) both;
+  }
+  .jar-lid {
+    transform-origin: 110px 44px;
+    transition: transform 0.42s cubic-bezier(.22,1,.36,1);
+  }
+  .jar-stage.open .jar-lid {
+    transform: translateY(-18px) rotate(-9deg);
+  }
+  .rising-slip {
+    opacity: 0;
+    transform: translateY(30px) scale(0.75);
+    transition: transform 0.45s cubic-bezier(.22,1,.36,1), opacity 0.3s ease;
+  }
+  .jar-stage.open .rising-slip {
+    opacity: 1;
+    transform: translateY(-34px) scale(1);
+  }
+
+  @keyframes jarShake {
+    10%, 90% { transform: translateX(-2px) rotate(-1.2deg); }
+    20%, 80% { transform: translateX(3px) rotate(1.4deg); }
+    30%, 50%, 70% { transform: translateX(-3px) rotate(-1.5deg); }
+    40%, 60% { transform: translateX(3px) rotate(1.2deg); }
+  }
+
+  .cue-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--cue);
+    color: var(--cue-ink);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 14px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 14px rgba(200, 155, 60, 0.28);
+    animation: cuePulse 2.4s ease-in-out infinite;
+  }
+  @keyframes cuePulse {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+  }
+
+  /* 6 Sentiment Grid */
+  .grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 11px;
+    margin-bottom: 18px;
+  }
+  .mood-btn {
+    appearance: none;
+    border: 1.5px solid var(--b-border, #E5D9C5);
+    background: var(--b-bg, #FFFDF9);
+    color: var(--b-ink, var(--ink));
+    border-radius: 16px;
+    padding: 13px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(60, 42, 22, 0.06);
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+    font-family: inherit;
+  }
+  .mood-btn:active {
+    transform: scale(0.97);
+  }
+  .swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--b-dot);
+    flex: 0 0 18px;
+    box-shadow: inset 0 -2px 4px rgba(0,0,0,0.14), 0 0 0 3px rgba(255,255,255,0.65);
+  }
+  .mood-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .mood-name {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  .mood-count {
+    font-size: 11px;
+    opacity: 0.72;
+    margin-top: 2px;
+  }
+
+  .footer-note {
+    font-size: 12px;
+    color: var(--muted);
+    opacity: 0.85;
+    margin-top: 2px;
+  }
+
+  /* Verse Slip Modal */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(34, 24, 15, 0.52);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s ease;
+    z-index: 40;
+  }
+  .overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .slip {
+    width: 100%;
+    max-width: 380px;
+    background: var(--s-paper, #FFFDF8);
+    border: 1.5px solid var(--s-border, #E5D4B3);
+    border-radius: 22px;
+    padding: 24px 22px 20px;
+    box-shadow: var(--card-shadow);
+    color: var(--s-ink, #2C241E);
+    position: relative;
+    transform: translateY(28px) scale(0.94);
+    transition: transform 0.34s cubic-bezier(.22,1,.36,1);
+    text-align: center;
+  }
+  .overlay.open .slip {
+    transform: translateY(0) scale(1);
+  }
+  .slip.swap {
+    animation: slipSwap 0.36s cubic-bezier(.22,1,.36,1);
+  }
+  @keyframes slipSwap {
+    0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Subtle paper fold crease */
+  .slip::before {
+    content: "";
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 50%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,0,0,0.05), transparent);
+    pointer-events: none;
+  }
+
+  .slip-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    font-size: 12px;
+  }
+  .slip-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.72);
+    border: 1px solid var(--s-border, #E5D4B3);
+  }
+  .slip-badge .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--s-dot);
+  }
+  .slip-num {
+    font-size: 12px;
+    opacity: 0.68;
+    font-weight: 600;
+  }
+
+  .cross-mark {
+    font-size: 15px;
+    color: var(--s-dot);
+    opacity: 0.85;
+    margin-bottom: 8px;
+  }
+
+  .verse-text {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 24px;
+    line-height: 1.38;
+    font-weight: 600;
+    margin: 0 0 14px;
+    color: var(--ink);
+  }
+  .verse-ref {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--s-ink);
+    opacity: 0.82;
+    margin-bottom: 20px;
+  }
+
+  .slip-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .btn-primary {
+    appearance: none;
+    border: none;
+    background: var(--cue);
+    color: var(--cue-ink);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 13px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(200, 155, 60, 0.3);
+  }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+  }
+  .btn-ghost {
+    flex: 1;
+    appearance: none;
+    border: 1.5px solid var(--s-border, #D8C7A8);
+    background: rgba(255,255,255,0.65);
+    color: var(--s-ink, var(--ink));
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .btn-ghost:active { transform: scale(0.98); }
+
+  @media (max-height: 680px) {
+    h1 { font-size: 28px; }
+    .jar-stage { width: 196px; height: 210px; margin-bottom: 8px; }
+    .jar-svg { width: 190px; height: 204px; }
+    .verse-text { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="ig-bar">
+  <span>Opens best in your phone's browser.</span>
+  <a id="ig-open" href="#">Open</a>
+</div>
+
+<main class="wrap">
+  <div class="eyebrow">Open · Read · Renew</div>
+  <h1>Bible Verses Jar</h1>
+  <p class="sub">120 colour-coded verses. Tell the jar how you're feeling today.</p>
+
+  <div class="jar-stage" id="jarStage" aria-hidden="true">
+    <svg class="jar-svg" viewBox="0 0 220 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Rising paper slip when jar opens -->
+      <g class="rising-slip" id="risingSlip">
+        <rect x="86" y="48" width="48" height="26" rx="6" fill="#FFF8DC" stroke="#D8B652" stroke-width="2" id="risingRect"/>
+        <line x1="94" y1="58" x2="126" y2="58" stroke="#C8A23E" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+        <line x1="98" y1="65" x2="122" y2="65" stroke="#C8A23E" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+      </g>
+
+      <!-- Jar Glass Back -->
+      <path d="M52 64 C52 54 64 52 68 46 L152 46 C156 52 168 54 168 64 L176 92 C180 108 180 186 174 206 C170 220 156 226 110 226 C64 226 50 220 46 206 C40 186 40 108 44 92 Z"
+            fill="url(#glassBg)" stroke="#CBB9A0" stroke-width="2.5"/>
+
+      <!-- Rolled colour-coded paper slips inside the jar -->
+      <g id="jarSlips">
+        <!-- Bottom layer -->
+        <rect x="54" y="186" width="40" height="16" rx="8" transform="rotate(-12 74 194)" fill="#F5D76E" stroke="#D4AA35" stroke-width="1.2"/>
+        <rect x="88" y="192" width="44" height="16" rx="8" transform="rotate(8 110 200)" fill="#A9D1E6" stroke="#6FA4C2" stroke-width="1.2"/>
+        <rect x="128" y="184" width="38" height="16" rx="8" transform="rotate(-16 147 192)" fill="#F2B8C6" stroke="#CC7E92" stroke-width="1.2"/>
+
+        <!-- Second layer -->
+        <rect x="50" y="166" width="42" height="16" rx="8" transform="rotate(14 71 174)" fill="#A8D5BA" stroke="#6DA887" stroke-width="1.2"/>
+        <rect x="90" y="170" width="42" height="16" rx="8" transform="rotate(-9 111 178)" fill="#C7B8EA" stroke="#8F7CC2" stroke-width="1.2"/>
+        <rect x="126" y="164" width="42" height="16" rx="8" transform="rotate(11 147 172)" fill="#F4A58A" stroke="#CE7254" stroke-width="1.2"/>
+
+        <!-- Third layer -->
+        <rect x="54" y="144" width="40" height="16" rx="8" transform="rotate(-18 74 152)" fill="#F2B8C6" stroke="#CC7E92" stroke-width="1.2"/>
+        <rect x="86" y="148" width="44" height="16" rx="8" transform="rotate(5 108 156)" fill="#F5D76E" stroke="#D4AA35" stroke-width="1.2"/>
+        <rect x="128" y="142" width="40" height="16" rx="8" transform="rotate(-10 148 150)" fill="#A8D5BA" stroke="#6DA887" stroke-width="1.2"/>
+
+        <!-- Fourth layer -->
+        <rect x="52" y="122" width="42" height="16" rx="8" transform="rotate(9 73 130)" fill="#C7B8EA" stroke="#8F7CC2" stroke-width="1.2"/>
+        <rect x="92" y="124" width="40" height="16" rx="8" transform="rotate(-14 112 132)" fill="#F4A58A" stroke="#CE7254" stroke-width="1.2"/>
+        <rect x="126" y="120" width="42" height="16" rx="8" transform="rotate(15 147 128)" fill="#A9D1E6" stroke="#6FA4C2" stroke-width="1.2"/>
+
+        <!-- Top layer -->
+        <rect x="60" y="102" width="38" height="15" rx="7.5" transform="rotate(-8 79 109)" fill="#A8D5BA" stroke="#6DA887" stroke-width="1.2"/>
+        <rect x="96" y="100" width="38" height="15" rx="7.5" transform="rotate(12 115 107)" fill="#F5D76E" stroke="#D4AA35" stroke-width="1.2"/>
+        <rect x="124" y="102" width="36" height="15" rx="7.5" transform="rotate(-15 142 109)" fill="#F2B8C6" stroke="#CC7E92" stroke-width="1.2"/>
+      </g>
+
+      <!-- Glass Front Highlights -->
+      <path d="M56 88 C51 112 51 178 56 202" stroke="rgba(255,255,255,0.72)" stroke-width="5" stroke-linecap="round"/>
+      <path d="M164 94 C168 118 168 176 164 198" stroke="rgba(255,255,255,0.38)" stroke-width="3" stroke-linecap="round"/>
+
+      <!-- Twine around neck -->
+      <path d="M62 56 Q110 64 158 56" stroke="#B68D5B" stroke-width="4" stroke-linecap="round"/>
+      <path d="M63 61 Q110 69 157 61" stroke="#9C7546" stroke-width="3" stroke-linecap="round"/>
+
+      <!-- Kraft Paper Label on Jar -->
+      <g transform="translate(72, 118)">
+        <rect x="0" y="0" width="76" height="58" rx="8" fill="#FFFBF2" stroke="#D9C5A3" stroke-width="1.5"/>
+        <text x="38" y="18" text-anchor="middle" font-family="Mulish, sans-serif" font-size="8" font-weight="700" letter-spacing="1.2" fill="#8C7355">READ ME WHEN</text>
+        <text x="38" y="38" text-anchor="middle" font-family="Caveat, cursive" font-size="18" font-weight="600" fill="#2C241E">Bible Verses</text>
+        <text x="38" y="51" text-anchor="middle" font-family="Mulish, sans-serif" font-size="8.5" font-weight="700" fill="#C89B3C">✝  120 SLIPS</text>
+      </g>
+
+      <!-- Lid (animates open) -->
+      <g class="jar-lid">
+        <rect x="64" y="28" width="92" height="18" rx="6" fill="url(#lidGrad)" stroke="#9C7840" stroke-width="2"/>
+        <line x1="72" y1="34" x2="148" y2="34" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round"/>
+        <rect x="59" y="42" width="102" height="8" rx="4" fill="#B58D4D" stroke="#8C6A34" stroke-width="1.5"/>
+      </g>
+
+      <defs>
+        <linearGradient id="glassBg" x1="44" y1="46" x2="176" y2="226" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+          <stop offset="50%" stop-color="#FFF9EF" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#EFE3CE" stop-opacity="0.62"/>
+        </linearGradient>
+        <linearGradient id="lidGrad" x1="64" y1="28" x2="156" y2="46" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#E2C17A"/>
+          <stop offset="50%" stop-color="#C89E52"/>
+          <stop offset="100%" stop-color="#A87E38"/>
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+
+  <div class="cue-pill" id="cuePill">👉 Tap how you're feeling today</div>
+
+  <section class="grid" id="moodGrid" aria-label="Choose how you are feeling today"></section>
+
+  <p class="footer-note">20 verses for each feeling · drawn at random</p>
+</main>
+
+<!-- Unfolded Verse Slip Modal -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="verseRef">
+  <div class="slip" id="slipCard">
+    <div class="slip-top">
+      <span class="slip-badge" id="slipBadge"><span class="dot"></span><span id="slipMoodLabel">Happy</span></span>
+      <span class="slip-num" id="slipNum">Slip 1 of 20</span>
+    </div>
+    <div class="cross-mark" aria-hidden="true">✝</div>
+    <p class="verse-text" id="verseText"></p>
+    <div class="verse-ref" id="verseRef"></div>
+    <div class="slip-actions">
+      <button class="btn-primary" id="btnAnother" type="button">👉 Draw another verse</button>
+      <div class="btn-row">
+        <button class="btn-ghost" id="btnCopy" type="button">Copy verse</button>
+        <button class="btn-ghost" id="btnBack" type="button">Back to jar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="verses.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
