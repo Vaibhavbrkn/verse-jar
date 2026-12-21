@@ -9,9 +9,60 @@
   const slipNum = $("#slipNum");
   const verseText = $("#verseText");
   const verseRef = $("#verseRef");
+  const verseNote = $("#verseNote");
   const btnAnother = $("#btnAnother");
   const btnCopy = $("#btnCopy");
   const btnBack = $("#btnBack");
+  const muteBtn = $("#muteBtn");
+
+  // Emotion-based music player
+  let muted = /[?&]mute\b/.test(location.search);
+  let activeAudio = null;
+  let activeMoodId = null;
+  let fadeTimer = null;
+
+  const updateMuteBtn = () => {
+    muteBtn.textContent = muted ? "🔇 Muted" : "🔊 Sound";
+  };
+  updateMuteBtn();
+
+  const stopAudio = () => {
+    if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+    if (activeAudio) {
+      activeAudio.pause();
+      activeAudio = null;
+    }
+    activeMoodId = null;
+  };
+
+  const playMoodMusic = (s) => {
+    if (muted || !s.audio) return;
+    if (activeMoodId === s.id && activeAudio && !activeAudio.paused) return;
+    stopAudio();
+    const a = new Audio(s.audio + "?v=2");
+    a.loop = true;
+    a.volume = 0.01;
+    activeAudio = a;
+    activeMoodId = s.id;
+    a.play().then(() => {
+      let v = 0.01;
+      fadeTimer = setInterval(() => {
+        v = Math.min(0.55, v + 0.04);
+        if (activeAudio === a) a.volume = v;
+        if (v >= 0.55) { clearInterval(fadeTimer); fadeTimer = null; }
+      }, 80);
+    }).catch(() => {});
+  };
+
+  muteBtn.addEventListener("click", () => {
+    muted = !muted;
+    updateMuteBtn();
+    if (muted) {
+      stopAudio();
+    } else if (currentMood) {
+      playMoodMusic(currentMood);
+    }
+  });
 
   // Instagram in-app browser escape
   const ua = navigator.userAgent || "";
@@ -114,6 +165,7 @@
     slipNum.textContent = `Slip ${draw.num} of ${draw.total}`;
     verseText.textContent = `“${draw.verse.text}”`;
     verseRef.textContent = draw.verse.ref;
+    verseNote.textContent = draw.verse.note || "";
     btnCopy.textContent = "Copy verse";
 
     if (animateSwap) {
@@ -126,6 +178,7 @@
   const openMood = (s) => {
     guard(520);
     currentMood = s;
+    playMoodMusic(s);
     risingRect.setAttribute("fill", s.paper);
     risingRect.setAttribute("stroke", s.color);
 
@@ -177,7 +230,7 @@
 
   btnCopy.addEventListener("click", async () => {
     if (!currentVerse) return;
-    const text = `“${currentVerse.text}” — ${currentVerse.ref}`;
+    const text = `“${currentVerse.text}” — ${currentVerse.ref}\n${currentVerse.note || ""}`.trim();
     try {
       await navigator.clipboard.writeText(text);
       btnCopy.textContent = "Copied ✓";

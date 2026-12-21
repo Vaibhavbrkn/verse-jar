@@ -327,8 +327,43 @@
     text-transform: uppercase;
     color: var(--s-ink);
     opacity: 0.82;
-    margin-bottom: 20px;
+    margin-bottom: 14px;
   }
+  .verse-note {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--s-ink);
+    background: rgba(255, 255, 255, 0.56);
+    border-top: 1px solid var(--s-border, #E5D4B3);
+    border-bottom: 1px solid var(--s-border, #E5D4B3);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 0 0 18px;
+    font-weight: 600;
+    opacity: 0.92;
+  }
+
+  .mute-btn {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top, 12px));
+    right: 14px;
+    z-index: 50;
+    appearance: none;
+    border: 1.5px solid #DFCDAE;
+    background: rgba(255, 251, 244, 0.92);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(58, 40, 20, 0.1);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .mute-btn:active { transform: scale(0.96); }
 
   .slip-actions {
     display: flex;
@@ -378,6 +413,8 @@
 </style>
 </head>
 <body>
+
+<button class="mute-btn" id="muteBtn" type="button" aria-label="Toggle music">🔊 Sound</button>
 
 <div id="ig-bar">
   <span>Opens best in your phone's browser.</span>
@@ -485,6 +522,7 @@
     <div class="cross-mark" aria-hidden="true">✝</div>
     <p class="verse-text" id="verseText"></p>
     <div class="verse-ref" id="verseRef"></div>
+    <p class="verse-note" id="verseNote"></p>
     <div class="slip-actions">
       <button class="btn-primary" id="btnAnother" type="button">👉 Draw another verse</button>
       <div class="btn-row">
@@ -495,7 +533,7 @@
   </div>
 </div>
 
-<script src="verses.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="verses.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
